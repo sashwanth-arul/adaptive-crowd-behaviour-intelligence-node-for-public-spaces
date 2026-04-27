@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Crowd Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin:0;
+    font-family: 'Segoe UI';
+    background: linear-gradient(135deg,#0f172a,#020617);
+    color:white;
+}
+
+/* HEADER */
+.header {
+    text-align:center;
+    font-size:30px;
+    padding:15px;
+    font-weight:bold;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+}
+
+/* MAIN LAYOUT */
+.main {
+    display:flex;
+    gap:25px;
+    padding:20px;
+}
+
+/* VIDEO */
+.video {
+    border-radius:20px;
+    box-shadow:0 0 25px rgba(0,255,255,0.3);
+}
+
+/* CARDS */
+.cards {
+    display:grid;
+    grid-template-columns: repeat(2,180px);
+    gap:15px;
+}
+
+.card {
+    padding:15px;
+    border-radius:15px;
+    text-align:center;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter: blur(8px);
+    transition:0.3s;
+}
+
+.card:hover {
+    transform:scale(1.05);
+}
+
+/* COLORS */
+.low { background:#16a34a; }
+.medium { background:#eab308; }
+.high { background:#f97316; }
+.critical { background:#dc2626; }
+
+/* ALERT */
+.alert {
+    text-align:center;
+    font-size:26px;
+    color:red;
+    margin-top:10px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% {opacity:0;}
+}
+
+/* CHART */
+.chart-box {
+    width:85%;
+    margin:auto;
+    margin-top:20px;
+}
+
+/* LOCATION */
+.location {
+    text-align:center;
+    margin-top:10px;
+    font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🚀 AI Crowd Intelligence Dashboard</div>
+
+<div class="main">
+
+<img src="/video" class="video" width="520">
+
+<div class="cards">
+<div id="z1" class="card">Z1</div>
+<div id="z2" class="card">Z2</div>
+<div id="z3" class="card">Z3</div>
+<div id="z4" class="card">Z4</div>
+
+<div id="total" class="card">Total</div>
+<div id="density" class="card">Density</div>
+<div id="state" class="card">State</div>
+<div id="busiest" class="card">Busiest</div>
+
+<div id="behavior" class="card">Behavior</div>
+<div id="speed" class="card">Speed</div>
+<div id="fps" class="card">FPS</div>
+<div id="location" class="card">Location</div>
+</div>
+
+</div>
+
+<div id="alertBox" class="alert"></div>
+
+<div class="location" id="locText"></div>
+
+<div class="chart-box">
+<canvas id="chart"></canvas>
+</div>
+
+<script>
+let chart = new Chart(document.getElementById("chart"), {
+    type:'line',
+    data:{labels:[], datasets:[{
+        data:[],
+        label:"Crowd",
+        borderWidth:3
+    }]}
+});
+
+function color(v){
+    if(v<=2) return "low";
+    if(v<=5) return "medium";
+    if(v<=8) return "high";
+    return "critical";
+}
+
+function update(){
+fetch('/stats')
+.then(r=>r.json())
+.then(d=>{
+
+z1.innerText="Z1: "+d.z1;
+z2.innerText="Z2: "+d.z2;
+z3.innerText="Z3: "+d.z3;
+z4.innerText="Z4: "+d.z4;
+
+z1.className="card "+color(d.z1);
+z2.className="card "+color(d.z2);
+z3.className="card "+color(d.z3);
+z4.className="card "+color(d.z4);
+
+total.innerText="Total: "+d.total;
+density.innerText="Density: "+d.density;
+state.innerText="State: "+d.state;
+busiest.innerText="Busiest: Z"+d.busiest;
+
+behavior.innerText="Behavior: "+d.behavior;
+speed.innerText="Speed: "+d.speed;
+fps.innerText="FPS: "+d.fps;
+
+location.innerText="📍 "+d.location;
+locText.innerText="Lat: "+d.lat+" | Lon: "+d.lon;
+
+/* ALERT */
+if(d.state=="DANGEROUS" || d.behavior.includes("RUNNING")){
+    alertBox.innerText="🚨 EMERGENCY ALERT 🚨";
+} else {
+    alertBox.innerText="";
+}
+});
+
+/* CHART */
+fetch('/history')
+.then(r=>r.json())
+.then(d=>{
+chart.data.labels=d.map((_,i)=>i);
+chart.data.datasets[0].data=d;
+chart.update();
+});
+}
+
+setInterval(update,1000);
+</script>
+
+</body>
+</html>
